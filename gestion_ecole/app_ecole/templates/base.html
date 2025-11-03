@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gestion École</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header>
+    <h1>Gestion École</h1>
+    <nav>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'classes_list' %}">Classes</a>
+      <a href="{% url 'etudiants_list' %}">Étudiants</a>
+      <a href="{% url 'inscriptions_list' %}">Inscriptions</a>
+    </nav>
+  </header>
+  {% if request.resolver_match.url_name != 'dashboard' %}
+  <a href="{% url 'dashboard' %}" class="back-dashboard">← Dashboard</a>
+  {% endif %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>© Gestion École</p>
+  </footer>
+</body>
+</html>

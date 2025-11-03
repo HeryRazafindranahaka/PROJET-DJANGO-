@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Liste des étudiants</h2>
+<p><a href="{% url 'etudiant_create' %}">Ajouter un étudiant</a></p>
+<form method="get" class="search-form">
+  <input type="text" name="q" placeholder="Rechercher..." value="{{ q }}">
+  <button type="submit">Rechercher</button>
+</form>
+{% if empty %}
+  <p>Aucun résultat trouvé.</p>
+{% else %}
+  <table class="table">
+    <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Email</th><th>Téléphone</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for obj in object_list %}
+      <tr onclick="location.href='{% url 'etudiant_update' obj.id %}'">
+        <td>{{ obj.id }}</td>
+        <td>{{ obj.nom }}</td>
+        <td>{{ obj.prenom }}</td>
+        <td>{{ obj.email }}</td>
+        <td>{{ obj.telephone }}</td>
+        <td>
+          <a href="{% url 'etudiant_update' obj.id %}">Modifier</a> |
+          <a href="{% url 'etudiant_delete' obj.id %}">Supprimer</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a href="?page=1{% if q %}&q={{ q }}{% endif %}">Première</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">Précédente</a>
+    {% else %}
+      <span>Première</span>
+      <span>Précédente</span>
+    {% endif %}
+
+    <span>Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}">Suivante</a>
+      <a href="?page={{ paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}">Dernière</a>
+    {% else %}
+      <span>Suivante</span>
+      <span>Dernière</span>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar panel">
+    <div class="sidebar-title">Menu</div>
+    <a href="{% url 'dashboard' %}">Tableau de bord</a>
+    <a href="{% url 'etudiants_list' %}">Étudiants</a>
+    <a href="{% url 'classes_list' %}">Classes</a>
+    <a href="{% url 'inscriptions_list' %}">Inscriptions</a>
+  </aside>
+  <div class="content">
+    <section class="kpis">
+      <div class="card"><div class="card-title">Étudiants</div><div class="card-value">{{ total_etudiants }}</div></div>
+      <div class="card"><div class="card-title">Classes</div><div class="card-value">{{ total_classes }}</div></div>
+      <div class="card"><div class="card-title">Inscriptions</div><div class="card-value">{{ total_inscriptions }}</div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Inscriptions par classe</h2>
+      <canvas id="chart" width="800" height="320"></canvas>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h3>Derniers étudiants</h3>
+        <table class="table">
+          <thead><tr><th>Nom</th><th>Prénom</th><th>Email</th></tr></thead>
+          <tbody>
+          {% for e in recent_etudiants %}
+            <tr><td>{{ e.nom }}</td><td>{{ e.prenom }}</td><td>{{ e.email }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3">Aucun</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      <section class="panel">
+        <h3>Dernières inscriptions</h3>
+        <table class="table">
+          <thead><tr><th>Étudiant</th><th>Classe</th><th>Date</th></tr></thead>
+          <tbody>
+          {% for i in recent_inscriptions %}
+            <tr><td>{{ i.etudiant }}</td><td>{{ i.classe }}</td><td>{{ i.date_inscription }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3">Aucune</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+// Offline bar chart without external libs
+(function() {
+  const labels = {{ chart_labels|safe }};
+  const data = {{ chart_data|safe }};
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const padding = {left: 50, right: 20, top: 20, bottom: 60};
+  const width = canvas.width - padding.left - padding.right;
+  const height = canvas.height - padding.top - padding.bottom;
+  const max = Math.max(1, ...data);
+  const barGap = 12;
+  const barWidth = Math.max(10, (width - barGap * (data.length + 1)) / Math.max(1, data.length));
+
+  // background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // axes
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padding.left, padding.top);
+  ctx.lineTo(padding.left, padding.top + height);
+  ctx.lineTo(padding.left + width, padding.top + height);
+  ctx.stroke();
+
+  // y ticks
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
+  const steps = 5;
+  for (let i = 0; i <= steps; i++) {
+    const y = padding.top + height - (i/steps) * height;
+    const val = Math.round((i/steps) * max);
+    ctx.fillText(val.toString(), 8, y + 4);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(padding.left + width, y);
+    ctx.stroke();
+  }
+
+  // bars
+  let x = padding.left + barGap;
+  data.forEach((v, idx) => {
+    const h = (v / max) * height;
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(x, padding.top + height - h, barWidth, h);
+    // label
+    ctx.save();
+    ctx.translate(x + barWidth/2, padding.top + height + 14);
+    ctx.rotate(-Math.PI / 6);
+    ctx.fillStyle = '#334155';
+    ctx.fillText(labels[idx] || '', 0, 0);
+    ctx.restore();
+    // value
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText(v.toString(), x + barWidth/2 - 6, padding.top + height - h - 6);
+    x += barWidth + barGap;
+  });
+})();
+</script>
+{% endblock %}
+
+
